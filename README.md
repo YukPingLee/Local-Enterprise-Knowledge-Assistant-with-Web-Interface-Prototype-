@@ -264,8 +264,6 @@ http://localhost:8000
 ```bash
 cd frontend
 
-npm install
-
 npm run dev
 ```
 
