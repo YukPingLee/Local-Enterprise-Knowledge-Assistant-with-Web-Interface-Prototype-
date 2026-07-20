@@ -1,307 +1,120 @@
+# Local Enterprise Knowledge Assistant
 
-# Local Enterprise Knowledge Assistant with Web Interface
+A Retrieval-Augmented Generation (RAG) app for querying enterprise documents through a
+ChatGPT-style web interface — entirely local, with no external API calls.
 
-A Retrieval-Augmented Generation (RAG) application that enables users to query enterprise documents through a ChatGPT-style web interface.
+Documents are chunked and embedded with Sentence Transformers, indexed in FAISS, and
+retrieved chunks are passed as context to a locally hosted Qwen3 model via Ollama to
+generate grounded answers.
 
-The system generates embeddings using Sentence Transformers, stores them in a FAISS vector database, retrieves relevant document chunks, and generates grounded answers using a locally hosted Qwen3 model through Ollama.
+## Features
 
----
+- ChatGPT-style web interface
+- Local Retrieval-Augmented Generation (RAG)
+- Semantic search over enterprise documents with FAISS
+- Local LLM inference via Ollama (no external API calls)
+- FastAPI backend, Next.js frontend
 
-# Features
+## Architecture
 
-* ChatGPT-style web interface
-* Local Retrieval-Augmented Generation (RAG)
-* Enterprise document search
-* Semantic search with FAISS
-* Sentence Transformer embeddings
-* Local LLM inference with Ollama
-* FastAPI backend
-* Next.js frontend
-
----
-
-# System Architecture
-
-```text
-Enterprise Documents
-        │
-        ▼
-Chunk Documents
-        │
-        ▼
-Generate Embeddings
-        │
-        ▼
-Build FAISS Index
-        │
-        ▼
-────────────────────────────
-        │
-        ▼
-User Question
-        │
-        ▼
-Generate Query Embedding
-        │
-        ▼
-Search FAISS
-        │
-        ▼
-Retrieve Relevant Chunks
-        │
-        ▼
-Send Context to Qwen3
-        │
-        ▼
-Generate Answer
-        │
-        ▼
-Display in Next.js Chat Interface
-```
-
----
-
-# Tech Stack
-
-## Backend
-
-* Python 3.10
-* FastAPI
-* Uvicorn
-* FAISS
-* Sentence Transformers
-* Ollama
-
-## Frontend
-
-* Next.js
-* React
-* TypeScript
-* Tailwind CSS
-
-## Models
-
-### Embedding Model
+**Indexing (offline):**
 
 ```
-BAAI/bge-base-en-v1.5
+Enterprise Documents → Chunk → Embed → Build FAISS Index
 ```
 
-### Language Model
+**Query (online):**
 
 ```
-qwen3:4b
+User Question → Embed Query → Search FAISS → Retrieve Chunks
+              → Send Context to Qwen3 → Generate Answer → Display in Chat UI
 ```
 
----
+## Tech Stack
 
-# Project Structure
+| Layer | Stack |
+|---|---|
+| Backend | Python 3.10, FastAPI, Uvicorn, FAISS, Sentence Transformers, Ollama |
+| Frontend | Next.js, React, TypeScript, Tailwind CSS |
+| Embedding model | `BAAI/bge-base-en-v1.5` |
+| Language model | `qwen3:4b` |
 
-```text
+## Project Structure
+
+```
 Local-Enterprise-Knowledge-Assistant/
-│
 ├── backend/
-│   ├── main.py
-│   │   FastAPI application.
-│   │
-│   ├── rag.py
-│   │   RAG pipeline.
-│   │
-│   ├── chunk_batch.pkl
-│   │   Document chunks.
-│   │
-│   ├── embeddings.npy
-│   │   Document embeddings.
-│   │
-│   ├── faiss_index.bin
-│   │   FAISS vector index.
-│   │
-│   └── __pycache__/
-│       Python cache files.
-│
+│   ├── main.py             # FastAPI application
+│   ├── rag.py               # RAG pipeline
+│   ├── chunk_batch.pkl      # Document chunks
+│   ├── embeddings.npy       # Document embeddings
+│   └── faiss_index.bin      # FAISS vector index
 ├── frontend/
-│   ├── app/
-│   │   Next.js application.
-│   │
-│   ├── public/
-│   │   Static assets.
-│   │
-│   ├── node_modules/
-│   │   Installed npm packages.
-│   │
-│   ├── package.json
-│   │   Project dependencies and scripts.
-│   │
-│   ├── package-lock.json
-│   │   Locked dependency versions.
-│   │
-│   ├── tsconfig.json
-│   │   TypeScript configuration.
-│   │
-│   ├── next.config.ts
-│   │   Next.js configuration.
-│   │
-│   ├── next-env.d.ts
-│   │   Next.js TypeScript definitions.
-│   │
-│   ├── eslint.config.mjs
-│   │   ESLint configuration.
-│   │
-│   ├── postcss.config.mjs
-│   │   PostCSS configuration.
-│   │
-│   ├── README.md
-│   │   Frontend documentation.
-│   │
-│   ├── AGENTS.md
-│   │   AI agent instructions.
-│   │
-│   └── CLAUDE.md
-│       Claude Code instructions.
-│
+│   ├── app/                 # Next.js application
+│   └── public/              # Static assets
 ├── notebook/
 │   └── Local_Enterprise_Knowledge_Assistant_Prototype.ipynb
-│       Development notebook.
-│
-├── chunk_batch.pkl
-│   Backup document chunks.
-│
-├── embeddings.npy
-│   Backup document embeddings.
-│
-├── faiss_index.bin
-│   Backup FAISS index.
-│
-├── requirements.txt
-│   Python dependencies.
-│
-└── README.md
-    Project documentation.
+└── requirements.txt
 ```
 
----
+## Setup
 
-# Installation
-
-Clone the repository.
+### 1. Clone and install backend dependencies
 
 ```bash
-git clone https://github.com/<your-username>/Local-Enterprise-Knowledge-Assistant.git
+git clone https://github.com/YukPingLee/Local-Enterprise-Knowledge-Assistant-with-Web-Interface-Prototype-.git
+cd Local-Enterprise-Knowledge-Assistant-with-Web-Interface-Prototype-
 
-cd Local-Enterprise-Knowledge-Assistant
-```
-
-Create a virtual environment.
-
-### Windows
-
-```bash
-python -m venv .venv
-
-.venv\Scripts\activate
-```
-
-### macOS / Linux
-
-```bash
 python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
-source .venv/bin/activate
-```
-
-Install the dependencies.
-
-```bash
 pip install -r requirements.txt
 ```
 
----
+### 2. Install Ollama and pull a model
 
-# Install Ollama
-
-Install Ollama.
-
-https://ollama.com
-
-Download the model.
+Install from [ollama.com](https://ollama.com), then:
 
 ```bash
-ollama pull qwen3:4b
-```
-
-or
-
-```bash
-ollama pull llama3.2:3b
-```
-
-Start Ollama.
-
-```bash
+ollama pull qwen3:4b     # or: ollama pull llama3.2:3b
 ollama serve
 ```
 
----
-
-# Run the Backend
+### 3. Run the backend
 
 ```bash
 cd backend
-
 uvicorn main:app --reload
 ```
 
-Backend API
+Serves the API at `http://localhost:8000`.
 
-```
-http://localhost:8000
-```
-
----
-
-# Run the Frontend
+### 4. Run the frontend
 
 ```bash
 cd frontend
-
+npm install
 npm run dev
 ```
 
-Frontend
+Open `http://localhost:3000`.
 
-```
-http://localhost:3000
-```
+## Workflow
 
----
+1. Load and chunk enterprise documents.
+2. Generate document embeddings and build the FAISS index.
+3. On each user question, embed the query and search the FAISS index.
+4. Retrieve the most relevant chunks and send them as context to Qwen3.
+5. Generate and display the grounded answer in the web interface.
 
-# Workflow
+## Future Improvements
 
-1. Load enterprise documents.
-2. Split documents into chunks.
-3. Generate document embeddings.
-4. Build the FAISS index.
-5. Receive a user question.
-6. Generate the query embedding.
-7. Search the FAISS index.
-8. Retrieve relevant document chunks.
-9. Generate an answer with Qwen3.
-10. Display the answer in the web interface.
+- Conversation memory
+- User authentication
+- Docker deployment
+- AWS Bedrock integration
+- Pinecone vector database
 
----
+## License
 
-# Future Improvements
-
-* Conversation memory
-* User authentication
-* Docker deployment
-* AWS Bedrock integration
-* Pinecone vector database
-
----
-
-# License
-
-# License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
